@@ -93,20 +93,6 @@
      control — and `two plates` (rule 25) holds it to templates/_art.html. */
   --spot-rgb: 242 107 58;
 
-  /* SHARK TINTS — the hero background's four colours (DESIGN.md decision 183,
-     which replaces the teal plate of 182): amber, olive, indigo, purple. They tint
-     about one glyph in ten of the ASCII sharks that static/js/home-sharks.js
-     draws behind the home hero on a desktop. The script reads them with
-     getComputedStyle and nothing else does; no declaration, no class and no
-     text may use them (`two plates`, rule 25, refuses it), and a cell's
-     background is never tinted, only ink coverage. Glyphs sit on paper-light
-     tiles, so these are not text colours and no text sits on them: the hero's
-     text boxes are faded to 12% ink by the simulation
-     (`npm run check:hero-sharks` measures the worst case from those numbers). */
-  --shark-1-rgb: 172 90 55;
-  --shark-2-rgb: 116 100 41;
-  --shark-3-rgb: 122 111 217;
-  --shark-4-rgb: 175 91 224;
   --primary-focus-rgb: var(--primary-rgb);
 
   /* ONE HAIRLINE WEIGHT, AND IT IS A DENSITY STEP RATHER THAN ITS OWN GREY.
@@ -578,75 +564,6 @@
      own bottom margin does not give. A utility on the element still wins. */
   :where(main h3, main h4) {
     margin-top: 2rem;
-  }
-
-  /* HOME HERO BACKGROUND (DESIGN.md decisions 182 and 183). ASCII sharks drawn
-     by static/js/home-sharks.js on a desktop, with canvas 2D; the only <canvas>
-     the site ships. The canvas is a SIBLING of the hero's content, never a
-     background of an ancestor: `contrast` skips the text of any element whose
-     ancestor has a background-image, and that would turn the audit green
-     without measuring. Nothing sits over it: the simulation fades its cells to
-     12% ink inside the hero's text boxes, and check:hero-sharks holds the
-     text against that. It takes no pointer events. The mask fades the canvas
-     out toward the bottom of the band so it does not run into the services
-     section. The glyph face is read from `font-family` here by the script. The
-     site has no monospace token (the vocabulary has none, rule `zero mono`), so
-     the stack names the platform's fixed-width faces by hand and ends in the
-     site's sans; the script centres every glyph in its cell, so the face need
-     not be fixed-width. Nothing reads it but the canvas. */
-  .home-sharks {
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, var(--cjk), sans-serif;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-  }
-
-  /* THE STILLS, for every visitor the canvas is not for (DESIGN.md decision
-     183): two frames of the same simulation, drawn once at a fixed moment by
-     `npm run build:sharks` (scripts/assets/build-sharks.js). The landscape one
-     serves tablets, a desktop that asked for reduced motion and the fallback
-     when the canvas cannot start; below `mobile` (600px) the portrait one,
-     drawn on 8x12px cells so its glyphs stay crisp on a phone instead of a
-     shrunken wide picture. The ?v= on each url() is that image's own hash
-     (/static/brand is cached for a week; check:hero-sharks holds it). It is a
-     sibling like the canvas, under the same fade. The script runs on a hover
-     pointer, laptop width and no reduced-motion, so exactly there the still is
-     hidden, and `display: none` also means the browser never fetches it. If the
-     2D context cannot be made the script sets [data-fallback] and the still
-     comes back. The three conditions below are the script's `desktop` query;
-     change them together (961px = tailwind `laptop`). */
-  .home-sharks-still {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: url("/static/brand/hero-sharks-landscape.webp?v=d0d6baba9d");
-    background-size: cover;
-    background-position: right center;
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-  }
-
-  @media (max-width: 599px) {
-    .home-sharks-still {
-      background-image: url("/static/brand/hero-sharks-portrait.webp?v=326b90619b");
-      /* 1 image px = 1 CSS px, from the top left: the picture's cells are 8x12
-         CSS px on every phone, and the faded cells sit under the text's lines
-         because build-sharks.js drew them from those very positions (ticket
-         #403). Not `cover`: scaling by the hero's height would slide them. */
-      background-size: 600px 900px;
-      background-position: left top;
-      background-repeat: no-repeat;
-    }
-  }
-
-  @media (min-width: 961px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .home-sharks-still:not([data-fallback]) {
-      display: none;
-    }
   }
 
   /* A column flex container stretches its children, and the tag — an
@@ -2449,11 +2366,6 @@
    
    NOT GATED, for the same reason as the block above. */
 @media print {
-  .home-sharks,
-  .home-sharks-still {
-    display: none;
-  }
-
   nav,
   footer,
   .locale-switcher {
