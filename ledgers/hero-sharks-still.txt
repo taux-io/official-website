@@ -8,12 +8,12 @@
 # picture swapped by hand is as stale as a simulation changed without a rebuild.
 # Pixels are not hashed (fonts and GPUs differ); the byte limit is the builder's.
 #
-# paper      250 250 247
-# ink        48 52 58
+# paper      36 80 142
+# ink        248 250 252
 # tints      172 90 55 | 116 100 41 | 122 111 217 | 175 91 224
-# landscape  {"file":"hero-sharks-landscape.webp","width":1440,"height":720,"cw":11.808000000000002,"ch":17.712000000000003,"seed":17,"t":217}  19.4 KB
-# portrait   {"file":"hero-sharks-portrait.webp","width":600,"height":900,"cw":8,"ch":12,"seed":19,"t":81,"lossless":true,"fade":true,"view":{"cols":40,"rows":45}}  5.8 KB
+# landscape  {"file":"hero-sharks-landscape.webp","width":1440,"height":720,"cw":11.808000000000002,"ch":17.712000000000003,"seed":17,"t":217}  17.8 KB
+# portrait   {"file":"hero-sharks-portrait.webp","width":600,"height":900,"cw":8,"ch":12,"seed":19,"t":81,"lossless":true,"fade":true,"view":{"cols":40,"rows":45}}  6.2 KB
 
-inputs 879d257877e89a9a96d2415884ad5ee05163b066c1a3992999c43d59d512b984
-landscape f49dcd1e83d9b7b6def3140fcea2168429fa0374b32a7146aa78f5b4e2e787ba
-portrait d99861ab1df40b9a36f02824d4ca5a95a571a3f07e23bbba41df25784546f508
+inputs 6f8e1612c9858230ef1d8c95774610d7b1816f4ba74fc27300472929c9099fa7
+landscape d0d6baba9dabd30e94bd89daab75051fda018a59ff44369a8cafe0163768ca95
+portrait 326b90619b02a7ba48fefb063ba22626ce1e0301f2df03a4891a919be2fd08f6
