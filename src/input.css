@@ -24,6 +24,12 @@
    would take all of them with it.
    =========================================================================== */
 :root {
+  /* v7 (DESIGN.md decision 185): SAME MODEL, THREE NEW VALUES. The surface is
+     sky #24508E, the main plate is cloud white #F8FAFC (7.68 / 6.15 / 4.84:1 at
+     100 / 86 / 72%), the accent is sun gold #FFD278 (5.64:1). The blue is the
+     lightest one where the 72% step still clears AA with margin. The comments
+     below record the v5–v6 paper and charcoal; their numbers are history, their
+     reasoning about the plate model still holds. */
   /* ONE SUBSTRATE, AND IT IS PAPER RATHER THAN WHITE.
      
      #FAFAF7. It was pure white before v5 and pure black before that; what has
@@ -2366,6 +2372,16 @@
    
    NOT GATED, for the same reason as the block above. */
 @media print {
+  /* Browsers drop backgrounds when printing, so v7's cloud-white ink would land
+     on white paper. Print goes back to the v6 paper and charcoal. */
+  :root {
+    --surface-rgb: 250 250 247;
+    --ink-rgb: 48 52 58;
+    --ink-86-rgb: 76 80 84;
+    --ink-72-rgb: 105 107 111;
+    --primary-rgb: 33 72 184;
+    --line-rgb: 226 226 224;
+  }
   nav,
   footer,
   .locale-switcher {
@@ -2389,20 +2405,20 @@
      layout with it. Lifted rather than made opaque — there is only one weight
      now, so there is only one value to move.
      
-     137 139 141 IS THE INK AT 56% COVERAGE, not a grey chosen by eye. It is a
+     155 175 204 IS THE INK AT 56% COVERAGE, not a grey chosen by eye. It is a
      step on the density ladder like every other colour here, and rule 32 reads
      it as one — but only since the colour rules stopped skipping `--*`
      declarations, which is how the one conditional colour path on this site
      went unguarded (decision #116).
      
-     The ink itself needs nothing: #30343A on this paper is already 11.97:1.
+     The ink itself needs nothing: cloud white on the v7 sky is already 7.68:1.
      
      THIS SENTENCE HAS NOW BEEN WRONG TWICE. It first read "the ink is pure
      white at 21:1", true of the black-surface version and of nothing since;
      then "#1d1d1f on white is already 16.83:1", true of v4 and of nothing
      since. Both survived because a comment cannot go red. */
   :root {
-    --line-rgb: 137 139 141;
+    --line-rgb: 155 175 204;
   }
 }
 

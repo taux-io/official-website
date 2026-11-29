@@ -267,6 +267,7 @@ function read() {
           file: src.file,
           line: (decl.source?.start?.line ?? line) + src.lineOffset,
           origin: src.origin,
+          conditions: rule.conditions,
         };
         rule.declarations.push(d);
         declarations.push(d);
