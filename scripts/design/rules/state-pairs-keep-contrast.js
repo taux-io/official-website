@@ -8,7 +8,7 @@ const { STATE_SELECTOR, contrastRatio, hexOf } = require("../lib");
 // Nothing measured what a pointer does to a control, and the primary call to
 // action on every page lost its label the moment it was hovered: `.btn:hover`
 // painted a 12% ink wash under text that stayed `--on-primary`, the paper.
-// #FAFAF7 on #E2E2E0 is 1.24:1. It was on the density ladder, it was on a plate,
+// #FAFAF7 on #E2E2E0 was 1.24:1 (v6 values). It was on the density ladder, it was on a plate,
 // it was in the built stylesheet, and it was green in every gate this repo has,
 // because every gate that reads colour reads membership and the one that reads
 // pairs reads them with nothing pressed.

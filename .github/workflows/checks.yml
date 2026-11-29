@@ -131,23 +131,6 @@ jobs:
       - name: templates agree with DESIGN.md
         run: npm run check:design
 
-      # The home hero's sharks background is a <canvas>, a SIBLING of the hero's
-      # text, so `contrast` (which walks ancestors) cannot see it. This computes
-      # the worst background the sharks can make behind text (the simulation's
-      # TEXT_FADE_MAX of ink plus the grid line over the paper) and holds every
-      # text colour the five home templates use to AA, with 0.1 to spare; grey
-      # small print (text-ink-soft) in the hero is refused. It also holds the
-      # palette (exactly four --shark-N-rgb, matching anything the scripts say)
-      # and the size of home-sharks.js + sharks-sim.js (16384 bytes together).
-      # It also holds the two stills (phone portrait, landscape elsewhere): the
-      # ledger of what they were drawn from must match the simulation, tints,
-      # paper, ink, cell sizes, moments and seeds as they are now, each image
-      # must be under 80 KB and its url() in src/input.css must carry its own
-      # content-hash ?v=. A red here says to run
-      # `npm run build:sharks && npm run build:css`. No browser, no build.
-      - name: hero sharks keep their text legible
-        run: npm run check:hero-sharks
-
       # main.rs promises that retiring a path without a redirect will be
       # caught. Nothing enforced that: every gate reads the current site.toml
       # and none of them remembers what used to be in it, so deleting a `path`
@@ -208,13 +191,8 @@ jobs:
       - name: browser launch unit tests
         run: npm run test:browser
 
-      # static/js/sharks-sim.js (the home hero's whales): a pure function, tested
-      # with node:test, no browser. `npm run check` runs it too.
-      - name: sharks simulation unit tests
-        run: npm run test:sim
-
   # The browser audits, split across parallel jobs. They ran one after another in
-  # a single job (~19 minutes: contrast 565 s, geometry 324 s, sharks 102 s,
+  # a single job (~19 minutes: contrast 565 s, geometry 324 s,
   # contract 86 s, the rest setup); the parts do not depend on each other, so
   # each gets its own runner and the run takes as long as the slowest part.
   # Every part repeats the same setup (about a minute) — that is the price.
@@ -248,10 +226,9 @@ jobs:
             run: GEOMETRY_SHARD=2/2 npm run geometry
           # The rest are short and share a runner. They run in this order and
           # the first failure stops the part, as the separate steps did.
-          - part: contract-sharks-cards-links
+          - part: contract-cards-links
             run: |
               npm run contract
-              npm run sharks
               npm run cards
               npm run check:entity:links
     name: audit-parts (${{ matrix.part }})
@@ -318,13 +295,6 @@ jobs:
       # referenced asset, policy violations and script errors. Most of the
       # defects found during the redesign lived here rather than in anything a
       # person looks at.
-      #
-      # sharks — the home hero's background, driven in a real browser:
-      # check:hero-sharks never opens a page and contrast cannot see a <canvas>,
-      # so a script that draws nothing, one that starts on a phone, or a loop
-      # that never stops when the hero scrolls away would leave both green. It
-      # is canvas 2D, so the runner needs no GPU and no special Chromium flags;
-      # the message names the locale and the condition.
       #
       # geometry — where things land, which contrast and contract cannot see: a
       # glyph from the wrong face, a box whose lines disagree, or content

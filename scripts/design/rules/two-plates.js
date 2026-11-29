@@ -20,11 +20,28 @@ const { colourBearing, colourUtilities } = require("../lib");
 // `rgba(25,25,24,0.06)` this site carried for three brand resets solves cleanly
 // to ink at 6.6% and passes here. Rule 1 catches the syntax and rule 32 catches
 // the coverage. Three rules, three different failures, none of them redundant.
+// THE PRINT PALETTE (decision 185). Browsers drop backgrounds when printing,
+// so v7's cloud-white ink would land on white paper. `@media print` re-points
+// the tokens at the v6 paper, charcoal and cobalt — a second medium with its
+// own two plates, not a third plate on screen. Only these six token values,
+// only under print.
+const PRINT_TOKENS = new Map([
+  ["--surface-rgb", "250 250 247"],
+  ["--ink-rgb", "48 52 58"],
+  ["--ink-86-rgb", "76 80 84"],
+  ["--ink-72-rgb", "105 107 111"],
+  ["--primary-rgb", "33 72 184"],
+  ["--line-rgb", "226 226 224"],
+]);
+const isPrintToken = (d) =>
+  (d.conditions || []).some((c) => c === "media print") && PRINT_TOKENS.get(d.prop) === d.raw.trim();
+
 function ruleTwoPlates(files) {
   const sheet = stylesheet.read();
   const found = [];
 
   for (const { d, value } of colourBearing(sheet.declarations)) {
+    if (isPrintToken(d)) continue;
     for (const step of plates.stepsIn(value, sheet)) {
       if (step.plate !== null) continue;
       found.push({
@@ -47,22 +64,6 @@ function ruleTwoPlates(files) {
       file: d.file,
       line: d.line,
       detail: `${d.selector} paints the spot plate — it belongs to the illustrations in templates/_art.html and nowhere else`,
-    });
-  }
-
-  // THE SHARK TINTS ARE NEVER PAINTED (decision 183). --shark-1-rgb ..
-  // --shark-4-rgb exist so static/js/home-sharks.js can read them; the glyphs
-  // are drawn by that script on a canvas, so no stylesheet declaration has any
-  // business using one. The four `--shark-N-rgb` declarations are the only
-  // place they may appear; the same three channels under any other token name
-  // are a finding too.
-  for (const { d, value } of colourBearing(sheet.declarations)) {
-    if (/^--shark-[1-4]-rgb$/.test(d.prop)) continue;
-    if (!plates.stepsIn(value, sheet).some((st) => /^shark[1-4]$/.test(st.plate))) continue;
-    found.push({
-      file: d.file,
-      line: d.line,
-      detail: `${d.selector} paints a shark tint — it is read by static/js/home-sharks.js and painted by nothing else (decision 183)`,
     });
   }
 
