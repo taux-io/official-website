@@ -2274,6 +2274,14 @@
    `bg-ink` element holds text — because that is how this block would break
    (rule 38, `ink marks hold no text`). */
 @media (forced-colors: active) {
+  /* SVG text is painted by `fill`, which forced colours leave alone. With the
+     v7 cloud-white ink the chart's axis labels came out #BDCADD on the forced
+     white canvas, 1.66:1 (decision 185). Hand them the system text colour. */
+  svg text {
+    color: CanvasText;
+    fill: CanvasText;
+  }
+
   /* Machine text: the wash that separated it from prose is gone, so the
      boundary is drawn instead. `pre` too — a block of code on a flattened page
      is otherwise indistinguishable from the paragraph above it. */
