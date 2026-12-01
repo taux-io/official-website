@@ -1,4 +1,4 @@
-// Draws the footer sky scene: a voxel cloud over a grass hill at sunrise.
+// Draws the footer sky scene: a voxel cloud over a grass hill, in the v8 aqua.
 // Writes static/brand/sky-scene.svg. Deterministic: same seed, same file.
 //
 // The cloud is a real 3D voxel volume seen in perspective from below, so each
@@ -11,7 +11,7 @@ const W = 1600, H = 640, SEED = 11;
 let s = SEED;
 const rand = () => ((s = (s * 16807) % 2147483647) / 2147483647);
 
-const SKY_TOP = "#24508e";
+const SKY_TOP = "#85ced1";
 
 // Cumulus as a union of ellipsoids: [x, y, z, rx, ry, rz], in voxel units.
 const LOBES = [
@@ -61,7 +61,7 @@ const LIGHT = (() => {
   return v.map((c) => c / m);
 })();
 const WARM = [255, 247, 228];
-const COOL = [138, 162, 204];
+const COOL = [96, 160, 170];
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 
 const shade = (normal, ao, tone, depth, x = 0) => {
@@ -137,7 +137,7 @@ for (let i = 0; i < 90; i++) {
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="${SKY_TOP}"/><stop offset=".55" stop-color="#6f9fd2"/><stop offset=".8" stop-color="#b9d1e6"/><stop offset="1" stop-color="#f3dcaa"/>
+<stop offset="0" stop-color="${SKY_TOP}"/><stop offset=".55" stop-color="#a8dcdd"/><stop offset=".8" stop-color="#d2eeea"/><stop offset="1" stop-color="#f6e7c2"/>
 </linearGradient>
 <radialGradient id="sun" cx="90" cy="560" r="420" gradientUnits="userSpaceOnUse">
 <stop offset="0" stop-color="#fff6d8"/><stop offset=".12" stop-color="#ffe7a6" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
