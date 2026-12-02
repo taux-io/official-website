@@ -2199,7 +2199,7 @@
    the page is button-utility's 8px, on the script's buttons (.skills-flow-tool,
    below); every box (node, panel, stepper) is square, because the site gives a
    radius to controls and to nothing else (DESIGN.md, decision 9). The classes
-   are page-specific on purpose: DESIGN.md decision 182.
+   are page-specific on purpose: DESIGN.md decision 187.
 
    The boxes are plain links in a plain list, not a <nav>: geometry holds every
    `nav a` to 44px, and the join marks inside the list are inline links in prose.

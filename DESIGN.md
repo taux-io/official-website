@@ -811,7 +811,7 @@ google-workspace-with-ai.html  6 個 12 欄網格
 
 單一區塊：句首大寫的拉丁領銜句、中文副標、一個回首頁的藍色 pill。
 
-### `/mattpocock-skills` 的頁面專屬 class（決策 #182）
+### `/mattpocock-skills` 的頁面專屬 class（決策 #187）
 
 不是新的全站元件。流程圖的節點（`.skills-flow-node`）、側邊面板與決策樹的框（`.skills-flow-panel`、`.skills-wizard`）都是**髮絲框、直角**——圓角只給控制項（決策 #9），框不是控制項。腳本做出來的按鈕（`.skills-flow-tool`）就是 `button-utility` 的形狀：髮絲邊框、8px、hover 5%、active 12%，只是沒有 `.btn-quiet` 結尾的箭頭，因為「是」「關閉」不會去哪裡。每個選擇器都以頁面專屬的 class 限定範圍，和 `claude-skills-guide` 的投影片同一個做法（決策 #153）。
 
