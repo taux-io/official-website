@@ -98,17 +98,25 @@ for (const k of filled) {
     ao: neighbours(x, y, z) / 17,
   });
 }
+// The motion version lights a few front faces like a circuit carrying data:
+// about one cube in five, in four timing groups so they never all fire at once.
+// The static file keeps exactly the bytes it had.
+// Its own generator, so the daisies drawn later keep their seeded places.
+let ps = 7;
+const prand = () => ((ps = (ps * 16807) % 2147483647) / 2147483647);
+for (const v of voxels) v.pulse = prand() < 0.2 ? 1 + Math.floor(prand() * 4) : 0;
+
 // Painter's order: far first; within a slice, top first so lower cubes'
 // undersides land over the ones above them.
 voxels.sort((a, b) => Math.round(b.z * 2) - Math.round(a.z * 2) || b.y - a.y || Math.abs(b.x) - Math.abs(a.x));
 
 const f = (n) => n.toFixed(1);
-const poly = (pts, rgb, seam = false) =>
+const poly = (pts, rgb, seam = false, cls = "") =>
   `<path d="M${pts.map((p) => project(p).map(f).join(" ")).join("L")}Z" fill="rgb(${rgb.join(",")})"${
     seam ? ` stroke="rgb(${mix(rgb, COOL, 0.45).join(",")})" stroke-width=".8"` : ""
-  }/>`;
+  }${cls ? ` class="${cls}"` : ""}/>`;
 
-const drawVoxel = ({ x, y, z, size, tone, ao }) => {
+const drawVoxel = ({ x, y, z, size, tone, ao, pulse }, motion) => {
   const h = (size * UNIT) / 2;
   const x0 = x - h, x1 = x + h, y0 = y - h, y1 = y + h, z0 = z - h, z1 = z + h;
   const depth = (z + 6) / 12;
@@ -116,11 +124,12 @@ const drawVoxel = ({ x, y, z, size, tone, ao }) => {
   if (y0 > CAM.y) out += poly([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], shade([0, -1, 0], ao, tone, depth));
   if (x1 < 0) out += poly([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], shade([1, 0, 0], ao, tone, depth));
   else if (x0 > 0) out += poly([[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]], shade([-1, 0, 0], ao, tone, depth));
-  out += poly([[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], shade([0, 0, -1], ao, tone, depth, x), true);
+  out += poly([[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], shade([0, 0, -1], ao, tone, depth, x), true, motion && pulse ? `p${pulse}` : "");
   return out;
 };
 
-const cloud = voxels.map(drawVoxel).join("");
+const cloudStill = voxels.map((v) => drawVoxel(v, false)).join("");
+const cloudMoving = voxels.map((v) => drawVoxel(v, true)).join("");
 const [shadowLeft] = project([-13, FLOOR, 0]);
 const [shadowRight] = project([13, FLOOR, 0]);
 const shadowRx = (shadowRight - shadowLeft) * 0.36;
@@ -134,7 +143,25 @@ for (let i = 0; i < 90; i++) {
   daisies.push(`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#fbfaf2"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(r * 0.38).toFixed(1)}" fill="#f2b632"/>`);
 }
 
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">
+// Cyberpunk motion, all inside the file so the page needs no script for it.
+// Only transform and opacity animate, plus fill on the few pulse faces; the
+// sky, sun, hill and daisies stay still. The page shows this file only when
+// the reader has not asked for reduced motion (a <picture> source in
+// templates/footer.html), so there is no media query in here to trust.
+const NEON = ["#00f0ff", "#ff3ea5", "#00f0ff", "#b6ff3c"];
+const MOTION_CSS = `
+#cloud{animation:drift 18s cubic-bezier(.2,0,0,1) infinite alternate}
+@keyframes drift{from{transform:translate(-14px,3px)}to{transform:translate(14px,-3px)}}
+${NEON.map((c, i) => `.p${i + 1}{animation:pulse${i + 1} ${2.6 + i * 0.7}s steps(1,end) ${i * 0.55}s infinite}
+@keyframes pulse${i + 1}{0%,70%{fill-opacity:1}71%{fill:${c};stroke:${c}}76%{fill:${c};stroke:${c};fill-opacity:.6}80%{fill:${c};stroke:${c}}86%,100%{fill-opacity:1}}`).join("\n")}
+.ghost{opacity:0;animation:glitch 7s steps(1,end) infinite}
+#ghost-c{animation-delay:.04s}
+@keyframes glitch{0%,91%{opacity:0;transform:none}92%{opacity:.55;transform:translate(-9px,0)}93%{opacity:.4;transform:translate(7px,2px)}94%{opacity:.5;transform:translate(-4px,-1px)}95%,100%{opacity:0;transform:none}}
+#scan,#scan-trail{animation:scan 4.5s linear infinite}
+@keyframes scan{from{transform:translateY(150px)}to{transform:translateY(470px)}}
+`;
+
+const scene = (motion) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0" stop-color="${SKY_TOP}"/><stop offset=".55" stop-color="#a8dcdd"/><stop offset=".8" stop-color="#d2eeea"/><stop offset="1" stop-color="#f6e7c2"/>
@@ -147,16 +174,28 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" pre
 </linearGradient>
 <radialGradient id="shadow" cx="0" cy="0" r="1">
 <stop offset="0" stop-color="#2c3f14" stop-opacity=".55"/><stop offset="1" stop-color="#2c3f14" stop-opacity="0"/>
-</radialGradient>
-</defs>
+</radialGradient>${motion ? `
+<filter id="tint-m" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 1  0 0 0 0 .24  0 0 0 0 .65  0 0 0 1 0"/></filter>
+<filter id="tint-c" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0  0 0 0 0 .94  0 0 0 0 1  0 0 0 1 0"/></filter>
+<filter id="white" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>
+<mask id="cloud-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><use href="#cloud-body" filter="url(#white)"/></mask>` : ""}
+</defs>${motion ? `
+<style>${MOTION_CSS}</style>` : ""}
 <rect width="${W}" height="${H}" fill="url(#sky)"/>
 <rect width="${W}" height="${H}" fill="url(#sun)"/>
-<g stroke-linejoin="round">${cloud}</g>
+${
+  motion
+    ? `<g id="cloud"><use id="ghost-m" class="ghost" href="#cloud-body" filter="url(#tint-m)"/><use id="ghost-c" class="ghost" href="#cloud-body" filter="url(#tint-c)"/><g id="cloud-body" stroke-linejoin="round">${cloudMoving}</g><g mask="url(#cloud-mask)"><rect id="scan" x="0" y="0" width="${W}" height="4" fill="#00f0ff" opacity=".85"/><rect id="scan-trail" x="0" y="-26" width="${W}" height="26" fill="#00f0ff" opacity=".18"/></g></g>`
+    : `<g stroke-linejoin="round">${cloudStill}</g>`
+}
 <path d="M-40 ${H} L-40 560 Q ${W / 2} 440 ${W + 40} 560 L ${W + 40} ${H} Z" fill="url(#hill)"/>
 <ellipse cx="${W / 2 + 40}" cy="530" rx="${f(shadowRx)}" ry="26" fill="url(#shadow)"/>
 <g>${daisies.join("")}</g>
 </svg>
 `;
-const out = path.join(__dirname, "../../static/brand/sky-scene.svg");
-fs.writeFileSync(out, svg);
-console.log(`wrote ${out} (${svg.length} bytes, ${voxels.length} cubes)`);
+for (const [name, motion] of [["sky-scene.svg", false], ["sky-scene-motion.svg", true]]) {
+  const svg = scene(motion);
+  const out = path.join(__dirname, "../../static/brand", name);
+  fs.writeFileSync(out, svg);
+  console.log(`wrote ${out} (${svg.length} bytes, ${voxels.length} cubes)`);
+}
