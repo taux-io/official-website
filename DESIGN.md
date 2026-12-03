@@ -158,6 +158,8 @@ breakpoints:
 
 **漸層不放在 `html`／`body`。** 規則 32 的理由照舊成立：對比檢查遇到帶 `background-image` 的祖先會跳過，整個 audit 會變綠變瞎。所以頁面是單一實色；天空的漸層、太陽、草坡與方塊雲是頁尾底部的一張 SVG（`static/brand/sky-scene.svg`，由 `scripts/assets/build-sky.js` 產生，同一顆種子同一個檔案），`aria-hidden`、`alt=""`、上面沒有任何字、列印時隱藏。它的頂端顏色就是表面，所以接縫看不見。
 
+**方塊雲會動**（決策 #188）。同一支 `build-sky.js` 另外寫出 `static/brand/sky-scene-motion.svg`：雲左右慢飄、約五分之一的方塊正面輪流閃霓虹（青 `#00f0ff`、洋紅 `#ff3ea5`、螢光綠 `#b6ff3c`）、一條青色掃描線掃過雲、每 7 秒一次約 0.2 秒的故障錯位。動畫全寫在 SVG 自己的 `<style>` 裡，頁面不需要任何 JS。頁尾用 `<picture>`：`prefers-reduced-motion: no-preference` 才給會動的檔，其餘（含不支援的瀏覽器）拿靜態的 `sky-scene.svg`，**而靜態檔的位元組和加動畫前完全一樣**（脈衝用另一組亂數，不推動原本那組種子）。兩個檔的網址都帶內容版本號 `brand_version`，換圖不再被 7 天快取擋住。
+
 **首頁 hero 的 ASCII 座頭鯨拿掉**（擁有者裁示，取代 #183）。hero 只剩藍天與字。`zero canvas`（規則 14）回到沒有例外；四個 `--shark-N-rgb` 色調一起退役，規則 25 的例外少一個。
 
 **沒換的**：模型（一表面兩墨版）、SF Pro、字級刻度、圓角、斷點、所有閘門。Spot 珊瑚橘仍只在 `_art.html`；favicon 照舊是刻意的黑底（規則 31）；給 Google 的 `logo-on-light.png` 照舊是淺底用的深色標誌，因為它顯示在 Google 的淺色面上而不是本站。
@@ -874,6 +876,7 @@ google-workspace-with-ai.html  6 個 12 欄網格
 - **`:hover` 只在 `@media (hover: hover)` 裡**（規則 35）：觸控裝置上 hover 會黏在點過的東西上。作者 CSS 由規則守，`hover:` utility 由 `tailwind.config.js` 的 `future.hoverOnlyWhenSupported` 守，而那個 flag 也由規則 35 讀。**不能點的東西沒有 hover**：85 個表格列的 `hover:bg-ink/5` 拿掉了。
 - **沒有陰影、沒有漸層、沒有模糊。** 這一條在 v5 有了新的理由：參考站的 hard avoid 明文列出 gradients、glossy mockups、3D depth、cinematic lighting、lens blur、hard shadows。**v4 的理由是「沒有影像就沒有陰影」，v5 是參考站直接禁止。** 同一條規則，依據換了，而且變強了。
 - **沒有捲動揭示**（規則 2）。
+- **唯一持續播放的動畫是頁尾的方塊雲**（決策 #188）：只在 `prefers-reduced-motion: no-preference` 時載入，沒有字、`aria-hidden`、在頁面最底。它不用本站的 easing token（SVG 圖片讀不到頁面的 CSS 變數），值照抄 `cubic-bezier(.2,0,0,1)`。
 - **按下回饋保留**：每個有 `:hover` 的元件也要有 `:active`，且寫在其後（規則 12）。
 - **一個狀態的宣告必須與它覆蓋的值不同**（規則 20）。
 
@@ -1311,6 +1314,7 @@ H1 兩行：**領銜句**（拉丁、**句首大寫**、`.display-lead`）與**�
 | 185 | **全站換成藍天：深天藍表面、雲白主墨、陽光金副墨；頁尾加方塊雲場景；拿掉首頁座頭鯨**（v7，擁有者以一張參考圖要求，並在看過原型截圖後選擇拿掉 hero 背景；取代 #183） | 授權方式比照 #44 與 #74：擁有者被告知 DESIGN.md 明文「沒有照片、沒有第三個顏色」、兩塊墨版的模型與座頭鯨例外之後，仍選擇全站換色並拿掉 hero 背景。三個值換掉，模型不動，所以 `two plates`、`density scale`、`state pairs keep contrast` 等規則照舊運作，只是量的是新值。藍色由 72% 墨階的 AA 下限反推（#24508E，4.84:1），不是取自參考圖。參考圖本身不放進站裡（圖上有別家公司的標誌），方塊雲是自己畫的、程式產生的 SVG。座頭鯨的模擬、兩張靜態圖、`check:hero-sharks`、`test:sim`、`npm run sharks` 與 audit 的 sharks 一步一起刪除。**代價**：天空的漸層只在頁尾，頁面本體是一片實色，比參考圖平；OG 卡 140 張全數重產；三次品牌重置留下的對比表全部變成歷史，讀的人要先看 v7 一節 |
 | 186 | **主站換成水藍：Aqua Splash 表面、深青主墨、深靛藍副墨；頁尾場景跟著換色**（v8，擁有者給 Pantone 14-4812 色卡，並在「表面就是這個色」與「深底、Aqua Splash 當互動色」之間選前者） | 模型不動，三個值換掉，所以 `two plates`、`contrast`、`state pairs keep contrast` 不用改規則只改值。墨色由 72% 一階必須過 AA 算出；副墨版選靛藍讓它與主墨版靠色相區分。 |
 | 187 | **`/mattpocock-skills` 新增的元件是頁面專屬 class，不升成全站元件，也不配新規則**（review 修正，issue #368） | 這一頁新增了流程圖節點、側邊面板、決策樹的框與一種按鈕。審查指出按鈕有 8px 圓角、框卻是直角，而樣式表的註解寫「no radius」。**兩種形狀都是現有詞彙**：按鈕是 `button-utility`（8px），框沿用決策 #9「圓角只給控制項」而直角——所以沒有新形狀，只是註解與詞彙表沒有說。不升成全站元件的理由：全站只有這一頁需要「點節點、旁邊開面板」與「一次一題」，第二個使用者出現之前，抽成通用元件只會多一份沒人管的介面；它沒有新的顏色、圓角、間距或動態值，所以也沒有新的刻度需要規則 3／4／32 去管。與 `.btn-quiet` 的差別：沒有結尾的箭頭，也沒有按下時的 `scale: 0.96`（沿用 `.btn-quiet` 要蓋掉箭頭，比重寫一份更多）。**代價**：`button-utility` 現在有兩份實作（`.btn-quiet` 與 `.skills-flow-tool`），改其中一個的邊框或圓角必須同步另一個；第三個使用者出現時就該合併成一個 class |
+| 188 | **頁尾方塊雲加上賽博龐克動畫：慢飄、霓虹方塊脈衝、掃描線、週期性故障錯位；減少動態時給靜態檔；`static/brand/` 的雲圖網址加內容版本號**（擁有者要求「雲要有動畫、賽博龐克變動感」，分支 `design/cyber-cloud`） | 本章原本只有按下回饋與轉場，沒有持續播放的東西。這一條是擁有者的要求，範圍刻意縮到**一張不放字的裝飾圖**：動畫寫在 SVG 內部，頁面樣式表與 JS 都沒有變；`<picture>` 的 `media` 由瀏覽器判斷減少動態，不靠 SVG 內的 media query。霓虹三色只出現在這張圖裡，**不是色票**，不進 `--*-rgb`，也不受 `two plates` 約束——跟天空漸層、太陽、草坡同一個地位。只動 `transform`、`opacity` 與少數方塊的 `fill`。**代價**：每個頁面底部多一段一直在跑的動畫（約 60 個 CSS 動畫，圖片在畫面外時瀏覽器會降頻）；以及一張多 3 KB 的第二個檔。**沒有東西檢查**「動畫只在減少動態關閉時出現」——它靠 `templates/footer.html` 的一行 `<source media>` |
 | 133 | 按下 `scale(0.96)` | better-ui 的精確值，永遠 0.96。轉場屬性寫 `background-color, scale` 不寫 `all`。**代價：`prefers-reduced-motion` 下 0.01ms，等於瞬間縮 4%，仍是一個可見的狀態變化——better-accessibility 說按下回饋屬於「保留」那一欄** |
 
 ## 附註：這一版尚未涵蓋

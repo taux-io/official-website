@@ -182,6 +182,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             js_v.insert(name.to_string(), content_version(&path)?);
         }
     }
+    // The footer sky under static/brand/ is cached for a week and had no query,
+    // so a redrawn cloud reached nobody who had already seen the old one. Same
+    // fix as the scripts, keyed by file name: `{{ brand_version["sky-scene.svg"] }}`.
+    let mut brand_v = BTreeMap::new();
+    for name in ["sky-scene.svg", "sky-scene-motion.svg"] {
+        brand_v.insert(
+            name.to_string(),
+            content_version(&root.join("static").join("brand").join(name))?,
+        );
+    }
     let data = Value::from_serialize(load_data(&root.join("data"))?);
     let mut written = BTreeMap::new();
     let mut destinations: HashSet<PathBuf> = HashSet::new();
@@ -268,6 +278,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         year,
         css_v: &css_v,
         js_v: &js_v,
+        brand_v: &brand_v,
         data: &data,
     };
     let markdown_written = render_pages(&inputs, &mut destinations, &mut written, &mut sitemap)?;
@@ -298,6 +309,7 @@ struct Inputs<'a, 'env> {
     year: i32,
     css_v: &'a str,
     js_v: &'a BTreeMap<String, String>,
+    brand_v: &'a BTreeMap<String, String>,
     data: &'a Value,
 }
 
@@ -318,6 +330,7 @@ fn render_pages(
         year,
         css_v,
         js_v,
+        brand_v,
         data,
     } = *inputs;
     let mut markdown_written = 0usize;
@@ -453,6 +466,7 @@ fn render_pages(
                 year => year,
                 css_version => &css_v,
                 js_version => &js_v,
+                brand_version => &brand_v,
                 data => &data,
                 nav => &nav[locale.as_str()].0,
                 related => site.related_for(page, locale)?,
@@ -599,6 +613,7 @@ fn render_documents(
         year,
         css_v,
         js_v,
+        brand_v,
         data,
     } = *inputs;
     for doc in &site.document {
@@ -633,6 +648,7 @@ fn render_documents(
             year => year,
             css_version => &css_v,
             js_version => &js_v,
+            brand_version => &brand_v,
             data => &data,
             nav => &nav[CANONICAL_LOCALE].0,
             articles => &nav[CANONICAL_LOCALE].1,
