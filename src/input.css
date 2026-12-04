@@ -2741,9 +2741,18 @@
   }
   .hero-facts dd {
     order: 1;
-    @apply text-xl;
+    @apply text-lg;
     line-height: 1.3;
     text-wrap: balance;
+  }
+  /* Chinese has no spaces, so balance split 「3 個月、半年或一年」 inside 半年.
+     Here a value breaks only at a space or after its punctuation; at 21px in
+     the 14rem column every value's longest such run fits a line. Japanese is
+     left alone: its own line breaking already keeps 見積もり whole, and
+     keep-all with no space to break at dropped a lone り onto a line. */
+  :lang(zh) .hero-facts dd {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
   .hero-facts .hero-facts-note {
     order: 3;
