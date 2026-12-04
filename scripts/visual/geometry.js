@@ -420,7 +420,14 @@ function measureFirstParagraphInPage({ deckRoot }) {
   // Own text, not descendants': a <div> that wraps a whole section has a
   // huge textContent and no reading of its own; a <div> that holds a line of
   // dialogue does. The prompt-injection page tells its story in such divs.
-  const own = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(" ").trim();
+  // Only a <div> is read by its own text. A <p> is prose however many inline
+  // spans it holds: the home page's lead is cut into nowrap spans, its own
+  // text came to 12 characters, and the probe skipped it and measured the
+  // services section instead.
+  const own = (el) =>
+    el.tagName !== "DIV"
+      ? el.textContent.trim()
+      : [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(" ").trim();
   const p = [...document.querySelectorAll("main :is(p, li, blockquote, dd, td, figcaption, div)")].find((el) => {
     if (own(el).length < 20 || el.getBoundingClientRect().height === 0) return false;
     const band = el.closest(".band");

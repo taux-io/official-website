@@ -2750,11 +2750,18 @@
     @apply font-sans text-sm text-ink-muted;
   }
 
-  /* Below desktop the art is a 240px band under the title, cropped from the
-     middle of the square. 240 is what the phone fold leaves: the home page's
-     button must stay on the first screen at 375x812 (geometry's `fold`). */
+  /* Below desktop the art is a 240px band cropped from the middle of the
+     square: under the title on a laptop, closing the band on a phone, where
+     under the title it pushed the τ story off the first screen. */
   .hero-art {
     margin-bottom: 1.5rem;
+  }
+  @media (max-width: 960px) {
+    .hero-art {
+      order: 1;
+      margin-top: 2.5rem;
+      margin-bottom: 0;
+    }
   }
   .hero-art img {
     display: block;
