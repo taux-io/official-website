@@ -898,7 +898,7 @@
      case and no tracking, as the reference sets its chrome. */
   .nav-link,
   .nav-pill {
-    @apply inline-flex items-center font-sans text-sm text-ink rounded-full px-4 min-h-11 cursor-pointer whitespace-nowrap;
+    @apply inline-flex items-center justify-center font-sans text-sm text-ink rounded-full px-4 min-h-11 min-w-11 cursor-pointer whitespace-nowrap;
     background-color: rgb(var(--ink-rgb) / 0.05);
     transition: background-color 0.2s var(--ease-standard), scale 0.15s var(--ease-standard);
   }
@@ -2689,8 +2689,8 @@
    body, because the contrast audit skips any ancestor with a background-image
    and would go blind on every page (rule 32's reason). It cannot lower the
    contrast it does not measure: the glow peaks at ink 5% over the surface,
-   where the 72% ink still reads at 7.4:1. The grain is white noise at 4%,
-   drawn by the browser from a filter, so it carries no colour of its own. */
+   where the 72% ink still reads at 7.4:1. The grain is static/brand/grain.svg,
+   sparse white noise the browser draws from a filter. */
 @layer components {
   body::before {
     content: "";
@@ -2699,7 +2699,7 @@
     z-index: -1;
     pointer-events: none;
     background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 2.5 -2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+      url("/static/brand/grain.svg"),
       linear-gradient(rgb(var(--line-rgb)), rgb(var(--line-rgb))),
       linear-gradient(rgb(var(--line-rgb)), rgb(var(--line-rgb))),
       radial-gradient(ellipse 70% 60% at 18% 0%, rgb(var(--ink-rgb) / 0.05), rgb(var(--ink-rgb) / 0) 70%);

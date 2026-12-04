@@ -573,6 +573,7 @@ async function main() {
   const heights = PHONE_VIEWPORTS.map((v) => v.name).join(", ");
   const homes = LOCALES.filter((l) => PATHS.includes(`/${l.tag}`)).length;
   console.log(`${homes} home pages checked for a call to action on the first screen (${heights})`);
+  console.log(`${homes} home pages checked for text clear of the hero art (${WIDTHS.join(", ")})`);
   console.log(`${stats.paths} routes checked for a first paragraph on the first screen (${heights})`);
 
   // Sampling is stated rather than implied. A run that quietly narrowed its own
