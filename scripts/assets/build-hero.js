@@ -27,7 +27,7 @@ const rand = () => {
 
 const TAU = 0.22;
 const curveY = (t) => 1 - Math.exp(-t / TAU);
-const PAD = 92;
+const PAD = 64;
 const toX = (t) => PAD + t * (S - 2 * PAD);
 const toY = (v) => S - PAD - v * (S - 2 * PAD);
 
@@ -46,7 +46,7 @@ const cells = [];
 for (let y = STEP / 2; y < S; y += STEP) {
   for (let x = STEP / 2; x < S; x += STEP) {
     const d = distance(x, y);
-    const density = Math.exp(-((d / 46) ** 2)) + 0.18 * Math.exp(-((d / 120) ** 2));
+    const density = Math.exp(-((d / 56) ** 2)) + 0.18 * Math.exp(-((d / 120) ** 2));
     const r = rand();
     if (density + 0.35 * (r - 0.5) < 0.32) continue;
     const glyph = GLYPHS[Math.floor(rand() * GLYPHS.length)];
@@ -65,10 +65,10 @@ const glyphs = (motion) =>
     .join("");
 
 const GLOWS = [
-  { t: 0.08, r: 100, color: "#f2a65a", o: 0.55 },
-  { t: 0.22, r: 150, color: "#d6f36a", o: 0.7 },
-  { t: 0.45, r: 140, color: "#9be7c4", o: 0.45 },
-  { t: 0.8, r: 130, color: "#6fb8e8", o: 0.4 },
+  { t: 0.08, r: 115, color: "#f2a65a", o: 0.55 },
+  { t: 0.22, r: 170, color: "#d6f36a", o: 0.7 },
+  { t: 0.45, r: 160, color: "#9be7c4", o: 0.45 },
+  { t: 0.8, r: 150, color: "#6fb8e8", o: 0.4 },
 ];
 const glows = GLOWS.map((g, i) => {
   const cx = f(toX(g.t));
@@ -90,7 +90,7 @@ ${[0, 1, 2, 3]
 const scene = (motion) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}">
 <defs>
 <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="46"/></filter>
-<radialGradient id="fade"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+<radialGradient id="fade"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
 <mask id="edge" maskUnits="userSpaceOnUse" x="0" y="0" width="${S}" height="${S}"><rect width="${S}" height="${S}" fill="url(#fade)"/></mask>
 </defs>${motion ? `
 <style>${MOTION_CSS}</style>` : ""}

@@ -26,25 +26,27 @@
      left column is sized to its content, not stretched, so the two read as
      one group instead of two edges of an empty page. -->
 <section id="about-us" class="band">
-    <div class="max-w-6xl mx-auto px-6 w-full py-4 tablet:py-8 laptop:grid laptop:grid-cols-[auto_1fr_14rem] laptop:grid-rows-[auto_auto_1fr] laptop:gap-x-10" itemscope itemtype="https://schema.org/Organization" itemid="https://taux.io/#organization">
+    <div class="max-w-6xl mx-auto px-6 w-full py-4 tablet:py-8 laptop:grid laptop:grid-cols-[auto_14rem] desktop:grid-cols-[auto_1fr_13rem] laptop:grid-rows-[auto_auto_auto_1fr] laptop:gap-x-16 desktop:gap-x-8" itemscope itemtype="https://schema.org/Organization" itemid="https://taux.io/#organization">
 {% include "_home-facts.html" %}
-        <!-- The τ curve as a field of glyphs over a glow (decision 189), in its
-             own cell between the words and the terms: nothing is ever set on
-             top of it. Laptop and up only, like the column beside it. -->
-        <div class="hero-art" aria-hidden="true"><picture><source srcset="/static/brand/hero-tau-motion.svg?v={{ brand_version["hero-tau-motion.svg"] }}" media="(prefers-reduced-motion: no-preference)"><img src="/static/brand/hero-tau.svg?v={{ brand_version["hero-tau.svg"] }}" alt="" width="560" height="560" decoding="async"></picture></div>
 
         <h1 class="mb-6 max-w-3xl" data-claim>
             <!-- The break is written rather than left to the container. The
                  display face is the platform's (SF Pro, then system-ui), so the
                  measured width of this line differs by machine; an unforced
                  break lands in a different place on each. -->
-            <span class="display-lead" lang="en">AI that earns<br>its place</span>
+            <span class="display-lead" lang="en">AI that <span class="text-ink-soft">earns</span><br>its place</span>
             <span class="display-sub">AI を、会社が本当に使える力に</span>
         </h1>
 
+        <!-- The τ curve as a field of glyphs over a glow (decision 189). From
+             desktop width it is the middle column between the words and the
+             terms; below that it sits in the flow under the title. Nothing is
+             ever set on top of it either way. -->
+        <div class="hero-art" aria-hidden="true"><picture><source srcset="/static/brand/hero-tau-motion.svg?v={{ brand_version["hero-tau-motion.svg"] }}" media="(prefers-reduced-motion: no-preference)"><img src="/static/brand/hero-tau.svg?v={{ brand_version["hero-tau.svg"] }}" alt="" width="560" height="560" decoding="async"></picture></div>
+
         <div class="max-w-[42ch]">
 
-            <p class="text-lg leading-relaxed max-w-prose">
+            <p class="text-lg leading-relaxed max-w-prose text-ink-soft">
                 <strong itemprop="name" class="font-semibold">TauX</strong> は<span class="whitespace-nowrap">中小企業</span>のために、<span class="whitespace-nowrap">AI 導入</span>、<span class="whitespace-nowrap">マーケティング</span>、<span class="whitespace-nowrap">研修</span>、<span class="whitespace-nowrap">セキュリティ</span>を手がけます。<span class="whitespace-nowrap">コンサルティング</span>と<span class="whitespace-nowrap">実際の開発</span>を一緒に。
             </p>
         </div>

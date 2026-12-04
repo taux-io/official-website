@@ -82,6 +82,22 @@ const LINK_RE = /\]\(([^)\s]+)/g;
 
 // The separator that keeps a bilingual heading readable.
 //
+// The inner HTML of the first span whose class opens with `cls`, nested spans
+// included: the home title dims one word with a span of its own (decision
+// 189), and a lazy match stopped at that word's closing tag.
+function spanContent(html, cls) {
+  const open = new RegExp(`<span[^>]*class="${cls}[^"]*"[^>]*>`).exec(html);
+  if (!open) return null;
+  const tags = /<(\/?)span\b[^>]*>/g;
+  tags.lastIndex = open.index + open[0].length;
+  let depth = 1;
+  for (let m = tags.exec(html); m; m = tags.exec(html)) {
+    depth += m[1] ? -1 : 1;
+    if (depth === 0) return [null, html.slice(open.index + open[0].length, m.index)];
+  }
+  return null;
+}
+
 // `<h1>` and friends are built from two spans — `display-lead` carries the
 // English, `display-sub` the locale's own words — laid out as two lines by CSS.
 // Markdown has no CSS, and a Markdown heading is one line, so the two halves
@@ -178,8 +194,8 @@ function headingParts(inner) {
     body = inner.slice(badge[0].length);
   }
 
-  const lead = /<span[^>]*class="display-lead[^"]*"[^>]*>([\s\S]*?)<\/span>/.exec(body);
-  const sub = /<span[^>]*class="display-sub[^"]*"[^>]*>([\s\S]*?)<\/span>/.exec(body);
+  const lead = spanContent(body, "display-lead");
+  const sub = spanContent(body, "display-sub");
   if (lead && sub) {
     parts.push([visibleText(lead[1]), visibleText(sub[1])]);
     return parts;
