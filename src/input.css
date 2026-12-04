@@ -167,7 +167,11 @@
 }
 
 /* ===========================================================================
-   NO SELF-HOSTED FACE.
+   ONE SELF-HOSTED FACE, AND IT IS 5 KB.
+   
+   Doto, the dot-matrix display face at the top of this file, is the only
+   download (decision 189). It is Latin only, so CJK never waits on it. The
+   history below is why everything else stays on the system.
    
    Four D-DIN files used to be served from static/fonts/, and decision #11's
    reason for self-hosting was that a system stack means three machines see
@@ -749,9 +753,9 @@
      34 (`state pairs keep contrast`) reads this pair now and went red on the
      old value before it went green on this one.
 
-     Solid ink, not a darker Cobalt: the plate model has no "Cobalt over ink",
-     and the accent lightened is the accent thinned, which reads as disabled.
-     Paper on ink is 11.97:1. Hover only where hover exists — on touch the
+     The 72% ink step, not solid ink (decision 189): in v9 the accent is white
+     and solid ink is 1.12:1 from it, a state no eye can see. The surface on
+     the 72% step is 8.12:1. Hover only where hover exists — on touch the
      state latches after a tap and holds (better-accessibility). */
   @media (hover: hover) {
     .btn:hover {
@@ -1147,6 +1151,16 @@
     @apply border-ink;
   }
 
+  /* In the bar the entries are pills (decision 189), so "you are here" is the
+     pill's white fill, as on the page pills, not the rail's ink edge. */
+  .locale-switcher li a.nav-link {
+    @apply border-0 w-full;
+  }
+  .locale-switcher li a.nav-link[aria-current] {
+    color: var(--on-primary);
+    background-color: var(--primary);
+  }
+
   /* Section index — the sticky rail beside a long-form page.
 
      The resting state is a fully legible link. That is the whole safety
@@ -1235,11 +1249,11 @@
     overscroll-behavior: contain;
   }
 
-  /* The press: solid ink and 0.96. better-ui's one exact number for a press
+  /* The press: the 72% ink step and 0.96. better-ui's one exact number for a press
      is scale(0.96) — never lower — and it is the static cue the background
      already carries plus a tactile one. The 0.2 wash this used to be had the
      same 1.45:1 label as the hover (rule 34). On touch there is no hover, so
-     this is the only feedback a thumb gets: Cobalt to ink, and a shrink. */
+     this is the only feedback a thumb gets: white to the 72% step, and a shrink. */
   .btn:active {
     background-color: rgb(var(--ink-72-rgb));
     scale: 0.96;
@@ -2689,7 +2703,7 @@
    body, because the contrast audit skips any ancestor with a background-image
    and would go blind on every page (rule 32's reason). It cannot lower the
    contrast it does not measure: the glow peaks at ink 5% over the surface,
-   where the 72% ink still reads at 7.4:1. The grain is static/brand/grain.svg,
+   where the 72% ink still reads at 7.13:1. The grain is static/brand/grain.svg,
    sparse white noise the browser draws from a filter. */
 @layer components {
   body::before {
@@ -2738,7 +2752,9 @@
   .hero-art {
     display: none;
   }
-  @media (min-width: 961px) {
+  /* Desktop and up: between laptop and desktop the cell is under 150px and
+     the art reads as a smudge. */
+  @media (min-width: 1280px) {
     .hero-art {
       display: block;
       grid-column: 2;

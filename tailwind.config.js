@@ -49,8 +49,8 @@ module.exports = {
       },
       fontFamily: {
         // SF Pro on Apple platforms, system-ui everywhere else, CJK from the
-        // system in both cases. Nothing is self-hosted — see the note at the top
-        // of input.css and DESIGN.md decision #54 for the cost that buys.
+        // system in both cases. Only the `dot` face below is self-hosted
+        // (decision 189); see DESIGN.md decision #54 for the cost of the rest.
         sans: [
           "SF Pro Text",
           "system-ui",
