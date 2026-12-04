@@ -61,6 +61,17 @@ module.exports = {
           "var(--cjk)",
           "sans-serif",
         ],
+        // The dot-matrix face for display lines and figures (decision 189).
+        // It covers Latin only and ends in the display stack, so CJK in the
+        // same line still lands on the locale's system face.
+        dot: [
+          "Doto",
+          "SF Pro Display",
+          "system-ui",
+          "-apple-system",
+          "var(--cjk)",
+          "sans-serif",
+        ],
         display: [
           "SF Pro Display",
           "system-ui",

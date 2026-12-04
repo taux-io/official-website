@@ -86,7 +86,7 @@
          them — the manifest carried the black era's surface through two brand
          resets while being declared the whole time, so checking that a theme
          colour exists would have called that clean. -->
-    <meta name="theme-color" content="#85ced1">
+    <meta name="theme-color" content="#0d1f3c">
 
     <!-- Fonts: D-DIN and Roboto Mono, self-hosted, Latin only. CJK renders from
          NOTHING IS PRELOADED because nothing is downloaded. The face is SF Pro
@@ -245,7 +245,16 @@
                  in the gap between them — a defect visible only at particular
                  window widths, which is to say invisible during development.
                  check-design.js rule "nav breakpoints paired" holds them. -->
-            <div class="hidden mobile:flex items-center gap-10">
+            <!-- The page pills (decision 189): the three pages a first visit
+                 looks for, the current one filled. Laptop and up only; below
+                 that the overlay carries the same links. -->
+            {%- set here = canonical | default("") %}
+            <ul class="nav-pills">
+                <li><a href="/{{ locale }}" class="nav-pill"{% if here == "https://taux.io/" ~ locale %} aria-current="page"{% endif %}>{{ strings.nav_home }}</a></li>
+                <li><a href="/{{ locale }}/about" class="nav-pill"{% if here == "https://taux.io/" ~ locale ~ "/about" %} aria-current="page"{% endif %}>{{ strings.nav_about }}</a></li>
+                <li><a href="/{{ locale }}/insights" class="nav-pill"{% if here == "https://taux.io/" ~ locale ~ "/insights" %} aria-current="page"{% endif %}>{{ strings.nav_insights }}</a></li>
+            </ul>
+            <div class="hidden mobile:flex items-center gap-2">
                 <!-- min-h-12, not min-h-11. The 11 step is 2.75rem, which was
                      46.75px while the root font-size was inflated to 17px and
                      became exactly 44px when that was fixed — sitting on the
@@ -258,6 +267,7 @@
                     {{ strings.nav_explore }}
                 </a>
 {% with link_class = "nav-link", list_class = "absolute top-full right-0 mt-2 bg-surface border border-line p-4 space-y-1 min-w-[10rem] z-10" %}{% include "_locale-switcher.html" %}{% endwith %}
+                <span class="nav-cta ms-2">{% include "_mail-button.html" %}</span>
             </div>
 
             <!-- 44x44. It measured 40x31 before issue 154 — the only way into
