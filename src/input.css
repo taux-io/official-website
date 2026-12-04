@@ -2680,23 +2680,6 @@
 }
 
 
-@layer components {
-  .sky-scene {
-    overflow: hidden;
-  }
-  .sky-scene img {
-    display: block;
-    width: 100%;
-    height: auto;
-    min-height: 240px;
-    object-fit: cover;
-    object-position: 50% 100%;
-  }
-  @media print {
-    .sky-scene { display: none; }
-  }
-}
-
 /* THE NIGHT BEHIND THE PAGE (decision 189). A fixed layer under everything:
    a faint glow at the top left, two column rules at the 72rem container's
    edges, and grain. It is a pseudo-element, never a background on html or
