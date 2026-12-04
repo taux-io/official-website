@@ -182,16 +182,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             js_v.insert(name.to_string(), content_version(&path)?);
         }
     }
-    // The footer sky under static/brand/ is cached for a week and had no query,
-    // so a redrawn cloud reached nobody who had already seen the old one. Same
-    // fix as the scripts, keyed by file name: `{{ brand_version["sky-scene.svg"] }}`.
+    // Art under static/brand/ is cached for a week, so a redrawn file would
+    // reach nobody who had already seen the old one. Same fix as the scripts,
+    // keyed by file name: `{{ brand_version["hero-tau.svg"] }}`.
     let mut brand_v = BTreeMap::new();
-    for name in [
-        "sky-scene.svg",
-        "sky-scene-motion.svg",
-        "hero-tau.svg",
-        "hero-tau-motion.svg",
-    ] {
+    for name in ["hero-tau.svg", "hero-tau-motion.svg"] {
         brand_v.insert(
             name.to_string(),
             content_version(&root.join("static").join("brand").join(name))?,
