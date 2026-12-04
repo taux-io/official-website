@@ -135,6 +135,7 @@ const CHECKS = {
   control: { enabled: true, turnedOnBy: "#185 — the ghost pill" },
   "first-paragraph": { enabled: true, turnedOnBy: "v5.2 — the first sentence sat 1.6 screens down on every long-form route" },
   fold: { enabled: true, turnedOnBy: "the Gestalt pass — the CTA cleared a fold nothing measured" },
+  "art-clear": { enabled: true, turnedOnBy: "decision 189 — the hero art is coloured and the contrast audit cannot see it" },
 };
 
 // The pill's declared radius and the floor for a touch target, both measured on
@@ -357,6 +358,37 @@ function measureFoldInPage({ homePaths }) {
   ];
 }
 
+// NO WORD SITS ON THE HERO ART (decision 189).
+//
+// The art is an <img>, so the contrast audit, which reads ancestors' painted
+// backgrounds, cannot see it at all. Everything bright in it lies inside the
+// image's inscribed circle (its mask fades to nothing at the edge), so the
+// guarantee is geometric: no text box may cross that circle at any width.
+function measureArtClearInPage() {
+  const art = document.querySelector(".hero-art img");
+  if (!art) return [];
+  const a = art.getBoundingClientRect();
+  if (!a.width) return [];
+  const cx = a.left + a.width / 2;
+  const cy = a.top + a.height / 2;
+  const r = Math.min(a.width, a.height) / 2;
+  const out = [];
+  const walker = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.textContent.trim()) continue;
+    range.selectNodeContents(n);
+    for (const b of range.getClientRects()) {
+      const nx = Math.max(b.left, Math.min(cx, b.right));
+      const ny = Math.max(b.top, Math.min(cy, b.bottom));
+      if (Math.hypot(nx - cx, ny - cy) >= r) continue;
+      out.push({ detail: `"${n.textContent.trim().slice(0, 24)}" crosses the hero art's circle (${Math.round(r - Math.hypot(nx - cx, ny - cy))}px inside)` });
+      break;
+    }
+  }
+  return out;
+}
+
 // THE FIRST PARAGRAPH IS ON THE FIRST SCREEN.
 //
 // A page that is nothing but sentences must show one before the reader
@@ -388,7 +420,14 @@ function measureFirstParagraphInPage({ deckRoot }) {
   // Own text, not descendants': a <div> that wraps a whole section has a
   // huge textContent and no reading of its own; a <div> that holds a line of
   // dialogue does. The prompt-injection page tells its story in such divs.
-  const own = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(" ").trim();
+  // Only a <div> is read by its own text. A <p> is prose however many inline
+  // spans it holds: the home page's lead is cut into nowrap spans, its own
+  // text came to 12 characters, and the probe skipped it and measured the
+  // services section instead.
+  const own = (el) =>
+    el.tagName !== "DIV"
+      ? el.textContent.trim()
+      : [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(" ").trim();
   const p = [...document.querySelectorAll("main :is(p, li, blockquote, dd, td, figcaption, div)")].find((el) => {
     if (own(el).length < 20 || el.getBoundingClientRect().height === 0) return false;
     const band = el.closest(".band");
@@ -496,6 +535,12 @@ async function main() {
         settle: false,
       },
       {
+        name: "art-clear",
+        inPage: measureArtClearInPage,
+        paths: LOCALES.map((l) => `/${l.tag}`),
+        settle: false,
+      },
+      {
         name: "fold",
         inPage: measureFoldInPage,
         args: { homePaths: LOCALES.map((l) => `/${l.tag}`) },
@@ -535,6 +580,7 @@ async function main() {
   const heights = PHONE_VIEWPORTS.map((v) => v.name).join(", ");
   const homes = LOCALES.filter((l) => PATHS.includes(`/${l.tag}`)).length;
   console.log(`${homes} home pages checked for a call to action on the first screen (${heights})`);
+  console.log(`${homes} home pages checked for text clear of the hero art (${WIDTHS.join(", ")})`);
   console.log(`${stats.paths} routes checked for a first paragraph on the first screen (${heights})`);
 
   // Sampling is stated rather than implied. A run that quietly narrowed its own

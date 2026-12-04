@@ -49,8 +49,8 @@ module.exports = {
       },
       fontFamily: {
         // SF Pro on Apple platforms, system-ui everywhere else, CJK from the
-        // system in both cases. Nothing is self-hosted — see the note at the top
-        // of input.css and DESIGN.md decision #54 for the cost that buys.
+        // system in both cases. Only the `dot` face below is self-hosted
+        // (decision 189); see DESIGN.md decision #54 for the cost of the rest.
         sans: [
           "SF Pro Text",
           "system-ui",
@@ -58,6 +58,17 @@ module.exports = {
           // One token, five faces — src/input.css swaps it on the root's lang.
           // Three Traditional faces hard-coded here rendered Japanese kanji in
           // Chinese shapes; see decision #55.
+          "var(--cjk)",
+          "sans-serif",
+        ],
+        // The dot-matrix face for display lines and figures (decision 189).
+        // It covers Latin only and ends in the display stack, so CJK in the
+        // same line still lands on the locale's system face.
+        dot: [
+          "Doto",
+          "SF Pro Display",
+          "system-ui",
+          "-apple-system",
           "var(--cjk)",
           "sans-serif",
         ],

@@ -86,21 +86,17 @@
          them — the manifest carried the black era's surface through two brand
          resets while being declared the whole time, so checking that a theme
          colour exists would have called that clean. -->
-    <meta name="theme-color" content="#85ced1">
+    <meta name="theme-color" content="#0d1f3c">
 
-    <!-- Fonts: D-DIN and Roboto Mono, self-hosted, Latin only. CJK renders from
-         NOTHING IS PRELOADED because nothing is downloaded. The face is SF Pro
-         where it exists and the platform's own UI face everywhere else, so the
-         first paint waits on no font at all — see DESIGN.md decision #54 for
-         what that costs on Windows.
+    <!-- Fonts. One file is downloaded: Doto, the 5 KB Latin dot-matrix face
+         for h1 and .display-lead (DESIGN.md decision 189). Everything else is
+         SF Pro where it exists and the platform's own face elsewhere, CJK
+         included. It is preloaded because it is far wider than the fallback,
+         so a late swap would reflow the hero's title column.
 
-         Roboto Mono used to be preloaded here too. It went with the monospace
-         faces, and this line is why `contract` exists: check:design's zero-mono
-         rule reads class attributes and the Tailwind config, so a preload href
-         is outside its field of view entirely. The stylesheet had already
-         stopped mentioning the file; only a probe that walks every URL a
-         rendered page requests could see that nineteen routes were still asking
-         for it and getting a 404. -->
+         `contract` walks every URL a rendered page requests, so a preload
+         that outlives its file goes red rather than 404ing quietly. -->
+    <link rel="preload" href="/static/fonts/doto-latin.woff2" as="font" type="font/woff2" crossorigin>
 
     <!-- Identity. One organisation and one website, declared here so they land
          on every page, and referenced by @id from every page's own block.
@@ -245,7 +241,16 @@
                  in the gap between them — a defect visible only at particular
                  window widths, which is to say invisible during development.
                  check-design.js rule "nav breakpoints paired" holds them. -->
-            <div class="hidden mobile:flex items-center gap-10">
+            <!-- The page pills (decision 189): the three pages a first visit
+                 looks for, the current one filled. Laptop and up only; below
+                 that the overlay carries the same links. -->
+            {%- set here = canonical | default("") %}
+            <ul class="nav-pills">
+                <li><a href="/{{ locale }}" class="nav-pill"{% if here == "https://taux.io/" ~ locale %} aria-current="page"{% endif %}>{{ strings.nav_home }}</a></li>
+                <li><a href="/{{ locale }}/about" class="nav-pill"{% if here == "https://taux.io/" ~ locale ~ "/about" %} aria-current="page"{% endif %}>{{ strings.nav_about }}</a></li>
+                <li><a href="/{{ locale }}/insights" class="nav-pill"{% if here == "https://taux.io/" ~ locale ~ "/insights" %} aria-current="page"{% endif %}>{{ strings.nav_insights }}</a></li>
+            </ul>
+            <div class="hidden mobile:flex items-center gap-2">
                 <!-- min-h-12, not min-h-11. The 11 step is 2.75rem, which was
                      46.75px while the root font-size was inflated to 17px and
                      became exactly 44px when that was fixed — sitting on the
@@ -258,6 +263,7 @@
                     {{ strings.nav_explore }}
                 </a>
 {% with link_class = "nav-link", list_class = "absolute top-full right-0 mt-2 bg-surface border border-line p-4 space-y-1 min-w-[10rem] z-10" %}{% include "_locale-switcher.html" %}{% endwith %}
+                <span class="nav-cta ms-2">{% include "_mail-button.html" %}</span>
             </div>
 
             <!-- 44x44. It measured 40x31 before issue 154 — the only way into

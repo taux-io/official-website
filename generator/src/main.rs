@@ -186,7 +186,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     // so a redrawn cloud reached nobody who had already seen the old one. Same
     // fix as the scripts, keyed by file name: `{{ brand_version["sky-scene.svg"] }}`.
     let mut brand_v = BTreeMap::new();
-    for name in ["sky-scene.svg", "sky-scene-motion.svg"] {
+    for name in [
+        "sky-scene.svg",
+        "sky-scene-motion.svg",
+        "hero-tau.svg",
+        "hero-tau-motion.svg",
+    ] {
         brand_v.insert(
             name.to_string(),
             content_version(&root.join("static").join("brand").join(name))?,

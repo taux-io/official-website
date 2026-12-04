@@ -26,7 +26,7 @@
      left column is sized to its content, not stretched, so the two read as
      one group instead of two edges of an empty page. -->
 <section id="about-us" class="band">
-    <div class="max-w-6xl mx-auto px-6 w-full py-4 tablet:py-8 laptop:grid laptop:grid-cols-[auto_18rem] laptop:justify-start laptop:grid-rows-[auto_auto_1fr] laptop:gap-x-24" itemscope itemtype="https://schema.org/Organization" itemid="https://taux.io/#organization">
+    <div class="max-w-6xl mx-auto px-6 w-full py-4 tablet:py-8 flex flex-col laptop:grid laptop:grid-cols-[auto_14rem] desktop:grid-cols-[auto_1fr_13rem] laptop:grid-rows-[auto_auto_auto_1fr] laptop:gap-x-16 desktop:gap-x-8" itemscope itemtype="https://schema.org/Organization" itemid="https://taux.io/#organization">
 {% include "_home-facts.html" %}
 
         <!-- ONE LINE, NOT TWO. Decision #6 gave the h1 a Latin lead over a Chinese sub
@@ -38,12 +38,20 @@
                  display face is the platform's (SF Pro, then system-ui), so the
                  measured width of this line differs by machine; an unforced
                  break lands in a different place on each. -->
-            <span class="display-lead">AI that earns<br>its place</span>
+            <span class="display-lead">AI that <span class="text-ink-soft">earns</span><br>its place</span>
         </h1>
+
+        <!-- The τ curve as a field of glyphs over a glow (decision 189). From
+             desktop width it is the middle column between the words and the
+             terms; on a laptop it sits under the title; on a phone it closes
+             the band, so the button and the τ story keep their first-screen
+             places (geometry's fold and first-paragraph). Nothing is ever set
+             on top of it. -->
+        <div class="hero-art" aria-hidden="true"><picture><source srcset="/static/brand/hero-tau-motion.svg?v={{ brand_version["hero-tau-motion.svg"] }}" media="(prefers-reduced-motion: no-preference)"><img src="/static/brand/hero-tau.svg?v={{ brand_version["hero-tau.svg"] }}" alt="" width="560" height="560" decoding="async"></picture></div>
 
         <div class="max-w-[42ch]">
 
-            <p class="text-lg leading-relaxed max-w-prose">
+            <p class="text-lg leading-relaxed max-w-prose text-ink-soft">
                 <strong itemprop="name" class="font-semibold">TauX</strong> helps small and medium-sized businesses with AI adoption, marketing, training and security — consulting and hands-on implementation together.
             </p>
         </div>

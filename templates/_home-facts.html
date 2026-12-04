@@ -5,26 +5,31 @@
      this column had been empty paper. Below laptop it is not rendered: the
      phone's first screen keeps its button, and the same terms open the
      services section a scroll further down. -->
-<div class="hidden laptop:block laptop:col-start-2 laptop:row-start-1 laptop:row-span-3 laptop:self-start space-y-8">
-{% set art = "tau" %}{% include "_art.html" %}
-<aside class="border-t-2 border-ink pt-5 space-y-5" aria-label="{{ strings.home_facts_title }}">
-    <p class="font-semibold text-lg">{{ strings.home_facts_title }}</p>
-    <div>
-        <p class="text-sm">{{ strings.home_facts_audience_title }}</p>
-        <p>{{ strings.home_facts_audience }}</p>
-        <p class="text-sm mt-1">{{ strings.home_facts_audience_gov }}</p>
-    </div>
-    <div>
-        <p class="text-sm">{{ strings.home_facts_scope_title }}</p>
-        <p>{{ strings.home_facts_scope }}</p>
-    </div>
-    <div>
-        <p class="text-sm">{{ strings.service_cycle_title }}</p>
-        <p>{{ strings.service_aside_cycle }}</p>
-    </div>
-    <div>
-        <p class="text-sm">{{ strings.service_pricing_title }}</p>
-        <p>{{ strings.service_aside_pricing }}</p>
-    </div>
+<div class="hidden laptop:block laptop:col-start-2 desktop:col-start-3 laptop:row-start-1 laptop:row-span-4 laptop:self-start space-y-8">
+<aside class="space-y-5" aria-label="{{ strings.home_facts_title }}">
+    <p class="text-sm text-ink-muted">{{ strings.home_facts_title }}</p>
+    <!-- The reference's stat column (decision 189): the value large and
+         first to the eye, its label small beneath. The markup keeps label
+         before value so a screen reader hears the question first; only the
+         paint is reordered. -->
+    <dl class="hero-facts">
+        <div>
+            <dt>{{ strings.home_facts_audience_title }}</dt>
+            <dd>{{ strings.home_facts_audience }}</dd>
+            <dd class="hero-facts-note">{{ strings.home_facts_audience_gov }}</dd>
+        </div>
+        <div>
+            <dt>{{ strings.home_facts_scope_title }}</dt>
+            <dd>{{ strings.home_facts_scope }}</dd>
+        </div>
+        <div>
+            <dt>{{ strings.service_cycle_title }}</dt>
+            <dd>{{ strings.service_aside_cycle }}</dd>
+        </div>
+        <div>
+            <dt>{{ strings.service_pricing_title }}</dt>
+            <dd>{{ strings.service_aside_pricing }}</dd>
+        </div>
+    </dl>
 </aside>
 </div>

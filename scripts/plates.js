@@ -142,6 +142,10 @@ function solve(rendered, plate, substrate) {
   return { coverage, spread };
 }
 
+function reproduces(rendered, plate, substrate, coverage) {
+  return rendered.every((c, i) => Math.abs(Math.round(coverage * plate[i] + (1 - coverage) * substrate[i]) - c) <= 1);
+}
+
 // Every colour a declaration value carries, each answered with the plate and
 // coverage that produces it. `plate: null` is a colour no single plate explains.
 function stepsIn(value, sheet) {
@@ -159,6 +163,14 @@ function stepsIn(value, sheet) {
       if (name === "surface") continue;
       const hit = solve(rendered, plate, substrate);
       if (hit && (!best || hit.spread < best.spread)) best = { plate: name, ...hit };
+    }
+    // v9's accent is white beside a near-white ink (decision 189), so at low
+    // coverage both plates land on the same pixel to within rounding. When the
+    // ink reproduces the pixel, the ink claims it: the accent is a mark the
+    // reader can tell apart, and one they cannot is not the accent.
+    if (best && best.plate !== "ink" && plates.ink) {
+      const ink = solve(rendered, plates.ink, substrate);
+      if (ink && reproduces(rendered, plates.ink, substrate, ink.coverage)) best = { plate: "ink", ...ink };
     }
     if (rendered.every((c, i) => Math.abs(c - substrate[i]) <= 1)) best = { plate: "surface", coverage: 0, spread: 0 };
     out.push({ text, plate: best ? best.plate : null, coverage: best ? best.coverage : null });

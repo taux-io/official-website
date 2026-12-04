@@ -1,4 +1,4 @@
-// Draws the footer sky scene: a voxel cloud over a grass hill, in the v8 aqua.
+// Draws the footer sky scene: a voxel cloud over a grass hill, at v9 night.
 // Writes static/brand/sky-scene.svg. Deterministic: same seed, same file.
 //
 // The cloud is a real 3D voxel volume seen in perspective from below, so each
@@ -11,7 +11,7 @@ const W = 1600, H = 640, SEED = 11;
 let s = SEED;
 const rand = () => ((s = (s * 16807) % 2147483647) / 2147483647);
 
-const SKY_TOP = "#85ced1";
+const SKY_TOP = "#0d1f3c";
 
 // Cumulus as a union of ellipsoids: [x, y, z, rx, ry, rz], in voxel units.
 const LOBES = [
@@ -54,14 +54,14 @@ const project = ([x, y, z]) => {
   return [ORIGIN.x + (FOCAL * x) / d, ORIGIN.y - FOCAL * ((y - CAM.y) / d - (CENTRE_Y - CAM.y) / -CAM.z)];
 };
 
-// Low sun on the left, slightly in front: matches the glow in the sky gradient.
+// Low moon on the left, slightly in front: matches the glow in the sky gradient.
 const LIGHT = (() => {
   const v = [-0.75, -0.15, -0.65];
   const m = Math.hypot(...v);
   return v.map((c) => c / m);
 })();
-const WARM = [255, 247, 228];
-const COOL = [96, 160, 170];
+const WARM = [226, 234, 248];
+const COOL = [38, 62, 104];
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 
 const shade = (normal, ao, tone, depth, x = 0) => {
@@ -140,7 +140,7 @@ for (let i = 0; i < 90; i++) {
   const depth = rand();
   const y = 560 + depth * 80;
   const r = 2 + depth * 4;
-  daisies.push(`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#fbfaf2"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(r * 0.38).toFixed(1)}" fill="#f2b632"/>`);
+  daisies.push(`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="#c9d6ef"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(r * 0.38).toFixed(1)}" fill="#d6f36a"/>`);
 }
 
 // Cyberpunk motion, all inside the file so the page needs no script for it.
@@ -164,16 +164,16 @@ ${NEON.map((c, i) => `.p${i + 1}{animation:pulse${i + 1} ${2.6 + i * 0.7}s steps
 const scene = (motion) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="${SKY_TOP}"/><stop offset=".55" stop-color="#a8dcdd"/><stop offset=".8" stop-color="#d2eeea"/><stop offset="1" stop-color="#f6e7c2"/>
+<stop offset="0" stop-color="${SKY_TOP}"/><stop offset=".55" stop-color="#142a52"/><stop offset=".8" stop-color="#1d3966"/><stop offset="1" stop-color="#2b4a78"/>
 </linearGradient>
 <radialGradient id="sun" cx="90" cy="560" r="420" gradientUnits="userSpaceOnUse">
-<stop offset="0" stop-color="#fff6d8"/><stop offset=".12" stop-color="#ffe7a6" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
+<stop offset="0" stop-color="#e8efff" stop-opacity=".55"/><stop offset=".12" stop-color="#b9cdf5" stop-opacity=".25"/><stop offset="1" stop-color="#b9cdf5" stop-opacity="0"/>
 </radialGradient>
 <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#7f9a3e"/><stop offset=".35" stop-color="#5a7a2c"/><stop offset="1" stop-color="#3a5a1e"/>
+<stop offset="0" stop-color="#1f3b3a"/><stop offset=".35" stop-color="#17302f"/><stop offset="1" stop-color="#0f2224"/>
 </linearGradient>
 <radialGradient id="shadow" cx="0" cy="0" r="1">
-<stop offset="0" stop-color="#2c3f14" stop-opacity=".55"/><stop offset="1" stop-color="#2c3f14" stop-opacity="0"/>
+<stop offset="0" stop-color="#050c18" stop-opacity=".55"/><stop offset="1" stop-color="#050c18" stop-opacity="0"/>
 </radialGradient>${motion ? `
 <filter id="tint-m" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 1  0 0 0 0 .24  0 0 0 0 .65  0 0 0 1 0"/></filter>
 <filter id="tint-c" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0  0 0 0 0 .94  0 0 0 0 1  0 0 0 1 0"/></filter>

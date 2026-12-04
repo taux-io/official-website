@@ -74,6 +74,9 @@
 /static/brand/*
   Cache-Control: public, max-age=604800
 
+/static/fonts/*
+  Cache-Control: public, max-age=604800
+
 # Listed one by one rather than as /static/*.png, because Cloudflare's `*`
 # crosses directory separators: that glob also matched /static/og/index.png,
 # which then came back carrying two identical max-age directives.
