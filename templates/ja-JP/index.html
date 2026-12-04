@@ -26,8 +26,12 @@
      left column is sized to its content, not stretched, so the two read as
      one group instead of two edges of an empty page. -->
 <section id="about-us" class="band">
-    <div class="max-w-6xl mx-auto px-6 w-full py-4 tablet:py-8 laptop:grid laptop:grid-cols-[auto_18rem] laptop:justify-start laptop:grid-rows-[auto_auto_1fr] laptop:gap-x-24" itemscope itemtype="https://schema.org/Organization" itemid="https://taux.io/#organization">
+    <div class="max-w-6xl mx-auto px-6 w-full py-4 tablet:py-8 laptop:grid laptop:grid-cols-[auto_minmax(0,1fr)_14rem] laptop:grid-rows-[auto_auto_1fr] laptop:gap-x-10" itemscope itemtype="https://schema.org/Organization" itemid="https://taux.io/#organization">
 {% include "_home-facts.html" %}
+        <!-- The τ curve as a field of glyphs over a glow (decision 189), in its
+             own cell between the words and the terms: nothing is ever set on
+             top of it. Laptop and up only, like the column beside it. -->
+        <div class="hero-art" aria-hidden="true"><picture><source srcset="/static/brand/hero-tau-motion.svg?v={{ brand_version["hero-tau-motion.svg"] }}" media="(prefers-reduced-motion: no-preference)"><img src="/static/brand/hero-tau.svg?v={{ brand_version["hero-tau.svg"] }}" alt="" width="560" height="560" decoding="async"></picture></div>
 
         <h1 class="mb-6 max-w-3xl" data-claim>
             <!-- The break is written rather than left to the container. The

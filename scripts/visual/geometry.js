@@ -135,6 +135,7 @@ const CHECKS = {
   control: { enabled: true, turnedOnBy: "#185 — the ghost pill" },
   "first-paragraph": { enabled: true, turnedOnBy: "v5.2 — the first sentence sat 1.6 screens down on every long-form route" },
   fold: { enabled: true, turnedOnBy: "the Gestalt pass — the CTA cleared a fold nothing measured" },
+  "art-clear": { enabled: true, turnedOnBy: "decision 189 — the hero art is coloured and the contrast audit cannot see it" },
 };
 
 // The pill's declared radius and the floor for a touch target, both measured on
@@ -357,6 +358,37 @@ function measureFoldInPage({ homePaths }) {
   ];
 }
 
+// NO WORD SITS ON THE HERO ART (decision 189).
+//
+// The art is an <img>, so the contrast audit, which reads ancestors' painted
+// backgrounds, cannot see it at all. Everything bright in it lies inside the
+// image's inscribed circle (its mask fades to nothing at the edge), so the
+// guarantee is geometric: no text box may cross that circle at any width.
+function measureArtClearInPage() {
+  const art = document.querySelector(".hero-art img");
+  if (!art) return [];
+  const a = art.getBoundingClientRect();
+  if (!a.width) return [];
+  const cx = a.left + a.width / 2;
+  const cy = a.top + a.height / 2;
+  const r = Math.min(a.width, a.height) / 2;
+  const out = [];
+  const walker = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.textContent.trim()) continue;
+    range.selectNodeContents(n);
+    for (const b of range.getClientRects()) {
+      const nx = Math.max(b.left, Math.min(cx, b.right));
+      const ny = Math.max(b.top, Math.min(cy, b.bottom));
+      if (Math.hypot(nx - cx, ny - cy) >= r) continue;
+      out.push({ detail: `"${n.textContent.trim().slice(0, 24)}" crosses the hero art's circle (${Math.round(r - Math.hypot(nx - cx, ny - cy))}px inside)` });
+      break;
+    }
+  }
+  return out;
+}
+
 // THE FIRST PARAGRAPH IS ON THE FIRST SCREEN.
 //
 // A page that is nothing but sentences must show one before the reader
@@ -493,6 +525,12 @@ async function main() {
         args: { deckRoot: DECK_ROOT },
         viewports: PHONE_VIEWPORTS,
         reload: true,
+        settle: false,
+      },
+      {
+        name: "art-clear",
+        inPage: measureArtClearInPage,
+        paths: LOCALES.map((l) => `/${l.tag}`),
         settle: false,
       },
       {
